@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2a0610"/><stop offset=".28" stop-color="#5a1a2c"/><stop offset=".52" stop-color="#8a2a3c"/><stop offset=".72" stop-color="#ff9b48"/><stop offset="1" stop-color="#1a0409"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff2b0" stop-opacity=".95"/><stop offset=".34" stop-color="#ffc36c" stop-opacity=".72"/><stop offset="1" stop-color="#ff9a43" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5b4"/><stop offset=".22" stop-color="#ffd35d"/><stop offset=".55" stop-color="#d58a20"/><stop offset="1" stop-color="#65350a"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff0ce"/><stop offset=".4" stop-color="#e6b56f"/><stop offset="1" stop-color="#65411e"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#00a8d9" stop-opacity=".5"/><stop offset="1" stop-color="#001226"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <g id="smallDome"><path d="M-48 0 Q-40-62 0-78 Q40-62 48 0Z" fill="url(#gold)" stroke="#8b5410" stroke-width="4"/><path d="M0-78V-104M-7-101H7" stroke="#ffe28a" stroke-width="5" stroke-linecap="round"/></g>
+ <g id="arch"><path d="M-30 0V-48 Q-30-95 0-112 Q30-95 30-48V0Z" fill="#081b30" stroke="#f4c66a" stroke-width="5"/><path d="M-18 0V-47 Q-18-80 0-91 Q18-80 18-47V0" fill="none" stroke="#c68a34" stroke-width="3"/><path d="M0-87V0" stroke="#f6d68b" stroke-width="2" opacity=".6"/></g>
+</defs>
+<rect width="1000" height="900" fill="url(#sky)"/>
+<ellipse cx="500" cy="610" rx="470" ry="340" fill="url(#sun)"/>
+<!-- stars and distant birds -->
+<g fill="#fff4d1" opacity=".8"><circle cx="95" cy="90" r="2"/><circle cx="180" cy="155" r="2"/><circle cx="810" cy="96" r="2"/><circle cx="910" cy="180" r="2"/><circle cx="710" cy="225" r="1.7"/><circle cx="300" cy="70" r="1.6"/><circle cx="610" cy="130" r="1.4"/></g>
+<g fill="none" stroke="#fff0ce" stroke-width="4" opacity=".65"><path d="M160 310q20-18 40 0q20-18 40 0"/><path d="M760 340q18-16 36 0q18-16 36 0"/></g>
+<!-- distant skyline -->
+<g fill="#07172b" stroke="#d49a43" stroke-width="3" opacity=".9"><path d="M0 760V610h50v-75h18v75h42v-95h22v95h38v-55h35v55h45v-110h20v110h40v-70h25v70h420v-70h25v70h45v-110h20v110h38v-55h35v55h42v-95h22v95h42v-75h18v75h50v150Z"/><path d="M230 610q0-85 55-85t55 85M405 610q0-120 95-120t95 120M660 610q0-85 55-85t55 85" fill="#091b30"/></g>
+<!-- minarets -->
+<g stroke="#b77a23" stroke-width="5" fill="#06172b">
+ <path d="M74 700V350h18v350M60 350h46l-8-25H68Z"/><path d="M65 325q18-56 36 0Z" fill="url(#gold)"/><path d="M78 325V250h10v75M72 250l11-30 11 30Z" fill="url(#gold)"/>
+ <path d="M908 700V350h18v350M894 350h46l-8-25h-30Z"/><path d="M899 325q18-56 36 0Z" fill="url(#gold)"/><path d="M912 325V250h10v75M906 250l11-30 11 30Z" fill="url(#gold)"/>
+</g>
+<g stroke="#f7d98d" stroke-width="3" fill="none" opacity=".85"><path d="M70 395h26M70 475h26M70 555h26M904 395h26M904 475h26M904 555h26"/><path d="M76 430h14M76 510h14M910 430h14M910 510h14"/></g>
+<!-- main mosque walls -->
+<path d="M115 760V630h95V570h105V620h75V560h220v60h75V570h105v60h95v130Z" fill="url(#wall)" stroke="#6e4216" stroke-width="7"/>
+<path d="M115 660H885M150 710H850" stroke="#f9dc9c" stroke-width="6" opacity=".7"/>
+<!-- facade windows -->
+<g><use href="#arch" x="165" y="755"/><use href="#arch" x="245" y="755"/><use href="#arch" x="330" y="755"/><use href="#arch" x="420" y="755"/><use href="#arch" x="500" y="755"/><use href="#arch" x="580" y="755"/><use href="#arch" x="670" y="755"/><use href="#arch" x="755" y="755"/><use href="#arch" x="835" y="755"/></g>
+<!-- domes -->
+<g filter="url(#glow)"><use href="#smallDome" x="260" y="580"/><use href="#smallDome" x="385" y="570"/><use href="#smallDome" x="615" y="570"/><use href="#smallDome" x="740" y="580"/><path d="M350 625Q365 455 500 410Q635 455 650 625Z" fill="url(#gold)" stroke="#7a460c" stroke-width="7"/><path d="M500 410V360M490 365h20" stroke="#ffe9a0" stroke-width="7" stroke-linecap="round"/></g>
+<!-- center entrance -->
+<path d="M430 760V650Q430 560 500 530Q570 560 570 650V760Z" fill="#061a2c" stroke="#f5ca6c" stroke-width="9"/><path d="M450 760V650Q450 585 500 560Q550 585 550 650V760" fill="none" stroke="#d99c3e" stroke-width="5"/><path d="M500 575V760" stroke="#f5d78c" stroke-width="3" opacity=".6"/>
+<!-- palms -->
+<g fill="none" stroke="#061b18" stroke-width="13" stroke-linecap="round"><path d="M35 780Q35 650 60 575M965 780Q965 650 940 575"/></g>
+<g fill="#062d20" stroke="#d49a30" stroke-width="2"><path d="M60 590Q-5 560 8 515Q43 533 60 575Q38 510 65 485Q83 530 67 575Q95 520 130 515Q122 560 70 592Z"/><path d="M940 590Q875 560 888 515Q923 533 940 575Q918 510 945 485Q963 530 947 575Q975 520 1010 515Q1002 560 950 592Z"/></g>
+<!-- water foreground -->
+<path d="M0 775Q170 740 330 775T660 775T1000 770V900H0Z" fill="url(#water)"/>
+<g fill="none" stroke="#4be1ff" stroke-width="3" opacity=".42"><path d="M0 800Q250 770 500 800T1000 800"/><path d="M0 830Q250 800 500 830T1000 830"/><path d="M0 865Q250 835 500 865T1000 865"/></g>
+<g fill="#ffd36b" filter="url(#glow)"><circle cx="130" cy="690" r="5"/><circle cx="220" cy="675" r="4"/><circle cx="780" cy="675" r="4"/><circle cx="870" cy="690" r="5"/></g>
+</svg>
