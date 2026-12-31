@@ -1,1 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
 
+android {
+    namespace 'com.barar.salattime'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.barar.salattime'
+        minSdk 23
+        targetSdk 35
+        versionCode 36
+        versionName '1.7.21'
+    }
+
+    signingConfigs {
+        release {
+            // Set these environment variables to sign a release build. Never commit the keystore.
+            if (System.getenv('KEYSTORE_FILE')) {
+                storeFile file(System.getenv('KEYSTORE_FILE'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
