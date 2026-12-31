@@ -1,7 +1,7 @@
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token, X-Device-Key",
   "Access-Control-Max-Age": "86400",
   "Content-Type": "application/json; charset=utf-8"
 };
@@ -14,6 +14,8 @@ const validCoords = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) &
 // Creates any missing tables (same definitions as schema.sql + schema_additive.sql), so login never fails
 // just because a migration was not run. Existing tables and data are never touched.
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS masjid_follows (user_key TEXT NOT NULL, masjid_id TEXT NOT NULL, is_primary INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, PRIMARY KEY (user_key, masjid_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_follows_masjid ON masjid_follows(masjid_id)`,
   `CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL, last_login_at TEXT NOT NULL, login_count INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, user_id TEXT NOT NULL, logged_in_at TEXT NOT NULL, user_agent TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_login_events_email ON login_events(email)`,
@@ -134,8 +136,36 @@ export default {
     }
 
     if (request.method === "POST") {
-      const lim = { "/api/login": 20, "/api/mobile-login": 20, "/api/masjids/submit": 5, "/api/masjids/edit": 10, "/api/masjids/report": 5 }[url.pathname];
+      const lim = { "/api/login": 20, "/api/mobile-login": 20, "/api/masjids/submit": 5, "/api/masjids/edit": 10, "/api/masjids/report": 5, "/api/follows": 30 }[url.pathname];
       if (lim && await rateLimited(request, env, url.pathname, lim)) return json({ ok: false, error: "Too many requests. Try again in a minute." }, 429);
+    }
+
+    // Follows: each phone holds a random secret key, so it can only read or change its own rows.
+    if (url.pathname === "/api/follows/counts" && request.method === "GET") {
+      const r = await env.DB.prepare("SELECT masjid_id, COUNT(*) AS n FROM masjid_follows GROUP BY masjid_id").all();
+      return json({ ok: true, counts: Object.fromEntries((r.results || []).map(x => [x.masjid_id, x.n])) });
+    }
+    if (url.pathname === "/api/follows" && (request.method === "GET" || request.method === "POST")) {
+      const key = clean(request.headers.get("X-Device-Key"));
+      if (!/^[a-f0-9]{32,64}$/.test(key)) return json({ ok: false, error: "Invalid device key" }, 401);
+      if (request.method === "POST") {
+        let body; try { body = await request.json(); } catch { body = null; }
+        const id = clean(body && body.masjidId), action = clean(body && body.action);
+        if (!id || !["follow", "unfollow", "primary"].includes(action)) return json({ ok: false, error: "Invalid request" }, 400);
+        if (action === "unfollow") await env.DB.prepare("DELETE FROM masjid_follows WHERE user_key=? AND masjid_id=?").bind(key, id).run();
+        else {
+          if (!await env.DB.prepare("SELECT masjid_id FROM masjids WHERE masjid_id=? AND status='approved'").bind(id).first()) return json({ ok: false, error: "Mosque not found" }, 404);
+          await env.DB.prepare("INSERT OR IGNORE INTO masjid_follows (user_key,masjid_id,created_at) VALUES (?,?,?)").bind(key, id, new Date().toISOString()).run();
+          if (action === "primary") await env.DB.prepare("UPDATE masjid_follows SET is_primary=(masjid_id=?) WHERE user_key=?").bind(id, key).run();
+        }
+      }
+      const rows = await env.DB.prepare(MASJID_SELECT + " JOIN masjid_follows f ON f.masjid_id=m.masjid_id WHERE f.user_key=? AND m.status='approved' ORDER BY f.is_primary DESC, f.created_at").bind(key).all();
+      const out = [];
+      for (const r of rows.results || []) {
+        const c = await env.DB.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN user_key=? THEN is_primary ELSE 0 END) AS p FROM masjid_follows WHERE masjid_id=?").bind(key, r.masjid_id).first();
+        out.push({ ...shapeMasjid(r), followers: c.n, primary: !!c.p });
+      }
+      return json({ ok: true, masjids: out });
     }
 
     // Existing email login: preserves existing email user IDs and history.
