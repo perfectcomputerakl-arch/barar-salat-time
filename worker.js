@@ -1,3 +1,4 @@
+import { nasheeds } from "./nasheeds.js";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -169,6 +170,7 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const url = new URL(request.url);
+    if (/^\/(api\/(admin\/)?nasheed|admin\/nasheeds$)/.test(url.pathname)) return nasheeds(request, env, url, cors, isAdmin);
     if ((url.pathname === "/" || url.pathname === "/api/health") && request.method === "GET")
       return json({ ok: true, service: "BARAR SALAT TIME Backend", status: "Running", version: "1.5.0" });
 
